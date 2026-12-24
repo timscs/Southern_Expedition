@@ -58,7 +58,7 @@ public partial class Expedition : Node2D
             tiles[key]=ImageTexture.CreateFromImage(im);pending.Remove(key);QueueRedraw();
         }
         if(!ready&&pending.Count==0){
-            ready=true;hint.Text="WASD   Jog      •      Shift   Sprint      •      Space   Jump      •      Wheel   Zoom      •      Esc   Save & return";
+            ready=true;hint.Text="WASD   Jog      •      Shift   Sprint      •      Space   Jump      •      H   Rifle      •      Wheel   Zoom      •      Esc   Save & return";
             QueueRedraw();
         }
     }
@@ -80,6 +80,7 @@ public partial class Expedition : Node2D
         Advance((float)dt,dir,Input.IsKeyPressed(Key.Shift));
     }
     public override void _UnhandledInput(InputEvent e){
+        if(ready && e is InputEventKey {Pressed:true,Echo:false,Keycode:Key.H})Stowed=!Stowed;
         if(ready && e is InputEventKey key && key.Pressed && !key.Echo && key.Keycode==Key.Space && air==0)jumpRequested=true;
         if(e is InputEventMouseButton m && m.Pressed){
             zoom=Math.Clamp(zoom+(m.ButtonIndex==MouseButton.WheelUp?.1f:m.ButtonIndex==MouseButton.WheelDown?-.1f:0),.65f,1.65f);
@@ -186,6 +187,7 @@ public partial class Expedition : Node2D
         }
         if(Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="preview"))Preview();
         TestMotion();
+        await TestDirections();
         bool ok=Clear(Feet)&&!Clear(new(38,-9))&&!Clear(new(0,108))&&Clear(new(-5,-4))&&props.Count==81;
         foreach(var o in props[home])if(o.Radius>0&&Clear(o.P))ok=false;
         var old=Feet;

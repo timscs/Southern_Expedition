@@ -47,6 +47,15 @@ public sealed class Landscape
     public record struct Prop(Vector2 P,string Id,float Scale,float Radius,bool Flip);
     public List<Prop> Populate(Vector2I cell)
     {
+        var list=OriginalProps(cell);
+        // Candidates are scattered randomly. Preserve the v2 prefix so existing
+        // saves never gain new obstacles and chunk revisits remain deterministic.
+        int keep=(int)Round(list.Count*.70f);
+        list.RemoveRange(keep,list.Count-keep);
+        return list;
+    }
+    internal List<Prop> OriginalProps(Vector2I cell)
+    {
         var list=new List<Prop>();
         var rand=new Random(unchecked(Seed^(cell.X*73856093)^(cell.Y*19349663)));
         float R()=>rand.NextSingle();

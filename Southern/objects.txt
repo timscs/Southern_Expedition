@@ -1,6 +1,7 @@
 SOUTHERN EXPEDITION  /  WORLD OBJECTS
 Internal ID        Display name                  Behaviour
 player             Explorer                      Player controlled
+rifle              Rifle                         H toggles equipped or stowed
 pine               Pine tree                     Solid trunk
 oak                Oak tree                      Solid trunk
 elm                Elm tree                      Solid trunk

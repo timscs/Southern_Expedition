@@ -16,6 +16,7 @@ public partial class Expedition
 
     void Advance(float dt,Vector2 direction,bool shift)
     {
+        if(direction!=Vector2.Zero)vertical=direction.X==0?Sign(direction.Y):0;
         var delta=direction.Normalized()*dt*(shift?SprintSpeed:JogSpeed);
         var old=Feet;
         if(delta.X!=0){
@@ -34,6 +35,7 @@ public partial class Expedition
 
     void Animate(float dt,float distance,bool shift)
     {
+        holster=Approach(holster,Stowed?1:0,dt*2.4f);
         breath=(breath+dt*3.2f)%Tau;
         gait=Approach(gait,distance>0?1:0,dt*9);
         effort=Approach(effort,distance>0 && shift?1:0,dt*6);
@@ -91,15 +93,20 @@ public partial class Expedition
         float hipY=-55-lift+Impact*10;
         DrawSetTransform(Center,0,new Vector2(zoom,.31f*zoom));
         DrawCircle(Vector2.Zero,29-8*tuck,new Color(.06f,.04f,.02f,.38f-.17f*tuck),true,-1,true);
-        DrawSetTransform(Center-Vector2.Down*Height,0,new Vector2(left?-zoom:zoom,zoom));
-        Leg(false,hipY,stride+PI,run,tuck);
-        Leg(true,hipY,stride,run,tuck);
+        DrawSetTransform(Center-Vector2.Down*Height,0,new Vector2(left&&vertical==0?-zoom:zoom,zoom));
+        if(vertical!=0){
+            ForwardLeg(-1,hipY,stride,run,tuck);
+            ForwardLeg(1,hipY,stride+PI,run,tuck);
+        }else{
+            Leg(false,hipY,stride+PI,run,tuck);
+            Leg(true,hipY,stride,run,tuck);
+        }
         DrawRect(new Rect2(-12,hipY-6,24,11),Trouser);
         float lean=run*(.075f+.15f*effort)+.1f*Impact+.09f*tuck;
         float inhale=Sin(breath)*1.35f*(1-gait)*(1-tuck);
         DrawSetTransform(Center+new Vector2(0,hipY-Height+inhale)*zoom,
-                         left?-lean:lean,new Vector2(left?-zoom:zoom,zoom));
-        DrawTextureRectRegion(source,new Rect2(-31,-72,88,76),new Rect2(0,0,88,76));
+                         vertical!=0?.055f*run*Sin(stride):left?-lean:lean,new Vector2(left&&vertical==0?-zoom:zoom,zoom));
+        UpperBody(source,run,tuck);
         DrawSetTransform(Vector2.Zero);
     }
     void TestMotion()

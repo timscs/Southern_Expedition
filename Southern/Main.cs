@@ -69,12 +69,14 @@ public partial class Main : Node2D
         menu.Hide();
         game=new Expedition();
         AddChild(game);game.Begin(seed,p,atlas);
+        game.RestoreRifle(resume && cfg.GetValue("world","stowed",false).AsBool());
     }
     void Save(){
         if(game==null)return;
         var cfg=new ConfigFile();
         cfg.SetValue("world","seed",game.Map.Seed);
         cfg.SetValue("world","feet",game.Feet);
+        cfg.SetValue("world","stowed",game.Stowed);
         load.Disabled=cfg.Save(SavePath)!=Error.Ok;
     }
     void Return(){
@@ -97,9 +99,11 @@ public partial class Main : Node2D
         ok=ok&&!settings.Visible;
         menu.GetChild<Button>(1).EmitSignal(Button.SignalName.Pressed);
         await game.Test();
+        game.RestoreRifle(true);
         int seed=game.Map.Seed;var p=game.Feet;
         Return();
         load.EmitSignal(Button.SignalName.Pressed);
+        ok=ok&&game.Stowed;
         ok=ok&&game.Map.Seed==seed&&game.Feet==p&&!menu.Visible;
         await game.Test();
         GD.Print("Menu, settings, Back, save and load: ",ok?"PASS":"FAIL");

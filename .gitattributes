@@ -3,3 +3,4 @@
 *.pck binary
 *.dll binary
 *.exe binary
+parts/* binary

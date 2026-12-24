@@ -1,0 +1,26 @@
+SOUTHERN EXPEDITION  /  WORLD OBJECTS
+Internal ID        Display name                  Behaviour
+player             Explorer                      Player controlled
+pine               Pine tree                     Solid trunk
+oak                Oak tree                      Solid trunk
+elm                Elm tree                      Solid trunk
+grass              Grass tuft                    Walkable
+reed               River reed                    Bank vegetation
+red                Red wildflower                Walkable
+yellow             Yellow wildflower             Walkable
+shrub              Leafy shrub                   Walkable
+berry              Berry bush                    Walkable
+rock               Rock                          Solid boulder
+outcrop            Rock outcrop                  Solid rock cluster
+stone              Stone (small rock)            Walkable
+bridge             Timber footbridge             Crosses water
+
+TERRAIN
+meadow             Grassland                     Walkable
+soil               Dry earth                     Walkable
+track              Dirt track                    Walkable
+beach              Coastal sand                  Walkable
+bank               River or lake bank            Shoreline
+stream             River                         Blocks walking
+lake               Lake                          Blocks walking
+sea                Sea                           Blocks walking

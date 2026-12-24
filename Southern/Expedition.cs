@@ -15,8 +15,8 @@ public partial class Expedition : Node2D
     readonly List<Landscape.Prop> visible=new();
     Atlas art;
     Vector2I home;
-    float zoom=1,step,time;
-    bool left,walking,ready;
+    float zoom=1,time;
+    bool left,ready;
     Label hint;
     public void Begin(int seed,Vector2 pos,Atlas atlas){
         Map=new Landscape(seed);Feet=pos;art=atlas;
@@ -58,7 +58,7 @@ public partial class Expedition : Node2D
             tiles[key]=ImageTexture.CreateFromImage(im);pending.Remove(key);QueueRedraw();
         }
         if(!ready&&pending.Count==0){
-            ready=true;hint.Text="WASD   Move      •      Shift   Run      •      Wheel   Zoom      •      Esc   Save & return";
+            ready=true;hint.Text="WASD   Jog      •      Shift   Sprint      •      Space   Jump      •      Wheel   Zoom      •      Esc   Save & return";
             QueueRedraw();
         }
     }
@@ -77,15 +77,10 @@ public partial class Expedition : Node2D
         hint.Visible=time<8;
         int Down(Key a,Key b)=>Input.IsPhysicalKeyPressed(a)||Input.IsKeyPressed(b)?1:0;
         var dir=new Vector2(Down(Key.D,Key.Right)-Down(Key.A,Key.Left),Down(Key.S,Key.Down)-Down(Key.W,Key.Up));
-        var delta=dir.Normalized()*(float)dt*(Input.IsKeyPressed(Key.Shift)?8:4);
-        var old=Feet;
-        if(delta.X!=0){left=delta.X<0;var p=Feet+new Vector2(delta.X,0);if(Clear(p))Feet=p;}
-        if(delta.Y!=0){var p=Feet+new Vector2(0,delta.Y);if(Clear(p))Feet=p;}
-        if(old!=Feet){
-            step+=old.DistanceTo(Feet)*4.5f;walking=true;Stream();QueueRedraw();
-        }else if(walking){walking=false;QueueRedraw();}
+        Advance((float)dt,dir,Input.IsKeyPressed(Key.Shift));
     }
     public override void _UnhandledInput(InputEvent e){
+        if(ready && e is InputEventKey key && key.Pressed && !key.Echo && key.Keycode==Key.Space && air==0)jumpRequested=true;
         if(e is InputEventMouseButton m && m.Pressed){
             zoom=Math.Clamp(zoom+(m.ButtonIndex==MouseButton.WheelUp?.1f:m.ButtonIndex==MouseButton.WheelDown?-.1f:0),.65f,1.65f);
             QueueRedraw();
@@ -131,18 +126,15 @@ public partial class Expedition : Node2D
             float s=o.Scale*zoom;
             var size=sprite.Texture.GetSize()*s;
             bool player=o.Id=="player";
-            if(o.Radius>0||player||o.Id=="shrub"||o.Id=="berry"){
-                float w=size.X*(player?.34f:.55f);
+            if(player){Explorer(sprite.Texture);continue;}
+            if(o.Radius>0||o.Id=="shrub"||o.Id=="berry"){
+                float w=size.X*.55f;
                 DrawSetTransform(p,0,new Vector2(1,.32f));
                 DrawCircle(Vector2.Zero,w,new Color(.07f,.052f,.02f,.34f),true,-1,true);
                 DrawSetTransform(Vector2.Zero);
             }
-            if(player){
-                p.X+=(left?12:-12)*s;
-                if(walking){p.Y-=Abs(Sin(step))*6*s;p.X+=Sin(step)*3*s;}
-            }
             var rect=new Rect2(p-new Vector2(size.X/2,size.Y),size);
-            bool fade=!player && o.P.Y>Feet.Y && rect.Intersects(new Rect2(Center-new Vector2(22,108)*zoom,new Vector2(44,108)*zoom));
+            bool fade=!player && o.P.Y>Feet.Y && rect.Intersects(new Rect2(Center-new Vector2(22,125+Height)*zoom,new Vector2(44,125+Height)*zoom));
             Stamp(sprite.Texture,rect,o.Flip,fade?.38f:1);
         }
     }
@@ -193,6 +185,7 @@ public partial class Expedition : Node2D
             await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
         }
         if(Array.Exists(OS.GetCmdlineUserArgs(),a=>a=="preview"))Preview();
+        TestMotion();
         bool ok=Clear(Feet)&&!Clear(new(38,-9))&&!Clear(new(0,108))&&Clear(new(-5,-4))&&props.Count==81;
         foreach(var o in props[home])if(o.Radius>0&&Clear(o.P))ok=false;
         var old=Feet;

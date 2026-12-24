@@ -1,4 +1,4 @@
-SOUTHERN EXPEDITION   •   First playable prototype
+SOUTHERN EXPEDITION   •   Version 2 — Explorer movement
 Windows x64   /   Godot 4.8 .NET   /   C#
 
 WINDOWS
@@ -6,8 +6,9 @@ Extract the complete Windows ZIP to a folder. Run Southern Expedition.exe.
 Keep the PCK and data_Southern_windows_x86_64 directory beside the EXE.
 
 CONTROLS
-WASD or arrow keys     Walk
-Hold Shift             Run
+WASD or arrow keys     Jog
+Hold Shift             Sprint
+Space                  Jump while standing or moving
 Mouse wheel            Zoom
 Escape in the world    Save and return to menu
 Escape in Settings     Back
@@ -24,9 +25,9 @@ and a little north for a lake. Walk south to find the sea. The shoreline
 and vegetation vary with each seed. Trees and boulders block your path.
 Stones and plants are walkable. Walk over planks to cross the water.
 
-The first prototype covers exploration. No combat, harvesting, NPCs,
-multiplayer or crafting yet. The explorer uses a single mirrored sprite
-with a walking bob. The version lettering is part of the menu artwork.
+This prototype covers exploration. No combat, harvesting, NPCs,
+multiplayer or crafting yet. Jumping preserves terrain collisions.
+Release Space before jumping again. Menu version lettering is artwork.
 
 SOURCE
 Install Godot 4.8 .NET and the .NET 10 SDK x64. Import project.godot,
@@ -40,6 +41,7 @@ preview in user://preview.png. This omits the controls and some draw effects.
 Main.cs            Menu, display mode, scene lifecycle and local save
 Landscape.cs       World fields, biome colour, chunk generation, placement
 Expedition.cs      Chunk cache, movement, collisions and depth ordering
+ExplorerMotion.cs   Movement, leg animation, jumping and landing
 Atlas.cs           Silhouette coordinates in Art/0.webp
 Art/1.webp         Original menu background at 2048 by 1152
 objects.txt        Catalogue of terrain and world objects
